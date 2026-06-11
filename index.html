@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>時光絮語 - 浪漫時鐘</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Montserrat:wght@300;400;500;600&family=Great+Vibes&family=Noto+Serif+TC:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-glow: rgba(255, 182, 193, 0.6);
+            --accent-gold: #e2b13c;
+            --text-shadow-color: rgba(255, 105, 180, 0.4);
+        }
+
+        body {
+            font-family: 'Montserrat', 'Noto Serif TC', serif;
+            margin: 0;
+            overflow-x: hidden;
+            background: #0f0a14;
+            color: #fff;
+            user-select: none;
+            transition: background 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Ambient Glow & Backgrounds */
+        .theme-rose-gold {
+            background: radial-gradient(circle at center, #2e1a24 0%, #11050c 100%);
+            --primary-glow: rgba(255, 145, 164, 0.5);
+            --accent-gold: #f3c2ad;
+        }
+
+        .theme-aurora {
+            background: radial-gradient(circle at center, #0a1f2d 0%, #03080f 100%);
+            --primary-glow: rgba(56, 189, 248, 0.5);
+            --accent-gold: #a7f3d0;
+        }
+
+        .theme-sakura {
+            background: radial-gradient(circle at center, #351c24 0%, #15080c 100%);
+            --primary-glow: rgba(244, 143, 177, 0.5);
+            --accent-gold: #fbcfe8;
+        }
+
+        /* Glassmorphism Styles */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: all 0.5s ease;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 12px 40px 0 var(--primary-glow);
+        }
+
+        /* Font Families for themes */
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+        .font-cursive {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        /* Smooth Analog Clock Hands Transition */
+        .hand {
+            transform-origin: bottom center;
+            transition: transform 0.05s cubic-bezier(0.1, 0.85, 0.25, 1);
+        }
+
+        /* Twinkling star / petal container */
+        #particle-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Ambient glowing orb animation */
+        .glowing-orb {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--primary-glow) 0%, rgba(0,0,0,0) 70%);
+            filter: blur(40px);
+            z-index: 0;
+            opacity: 0.3;
+            animation: floatOrb 15s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(10%, 15%) scale(1.15); }
+        }
+
+        /* Pulse animation for heartbeat or center button */
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; box-shadow: 0 0 20px var(--primary-glow); }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+        
+        .pulse-active {
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        /* Custom scrollbar for modern romantic aesthetics */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body class="theme-rose-gold min-h-screen flex flex-col justify-between p-4 md:p-8 relative overflow-hidden">
+
+    <canvas id="particle-canvas"></canvas>
+    <div class="glowing-orb" style="top: 20%; left: 15%;"></div>
+    <div class="glowing-orb" style="bottom: 10%; right: 10%; animation-delay: -5s;"></div>
+
+    <header class="w-full max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4 z-10 px-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full flex items-center justify-center bg-white/10 glass-panel border border-white/20">
+                <i class="fa-solid fa-heart text-pink-400 animate-pulse text-lg"></i>
+            </div>
+            <div>
+                <h1 class="font-cinzel text-lg md:text-xl font-bold tracking-widest bg-clip-text text-transparent bg-gradient-to-r from-pink-200 via-rose-300 to-amber-200">
+                    時光絮語
+                </h1>
+                <p class="text-[10px] md:text-xs opacity-60 tracking-wider">ROMANTIC CHRONICLES</p>
+            </div>
+        </div>
+
+        <!-- Custom Controls Panel -->
+        <div class="flex items-center gap-2 md:gap-4">
+            <!-- Sound Toggle Button -->
+            <button id="sound-btn" onclick="toggleSound()" class="px-3 py-2 rounded-full glass-panel text-xs md:text-sm flex items-center gap-2 hover:bg-white/10 transition-all duration-300" title="開啟浪漫環境樂音">
+                <i id="sound-icon" class="fa-solid fa-volume-xmark text-rose-300"></i>
+                <span class="hidden sm:inline">琴音靜音</span>
+            </button>
+
+            <!-- Theme Switcher -->
+            <div class="flex items-center bg-black/30 p-1 rounded-full border border-white/10">
+                <button onclick="changeTheme('rose-gold')" id="theme-btn-rose-gold" class="w-7 h-7 rounded-full bg-rose-400/40 border-2 border-white flex items-center justify-center text-[10px]" title="暮光玫瑰">🌹</button>
+                <button onclick="changeTheme('aurora')" id="theme-btn-aurora" class="w-7 h-7 rounded-full bg-teal-800/40 flex items-center justify-center text-[10px] ml-1" title="極光星河">🌌</button>
+                <button onclick="changeTheme('sakura')" id="theme-btn-sakura" class="w-7 h-7 rounded-full bg-pink-300/40 flex items-center justify-center text-[10px] ml-1" title="櫻之戀曲">🌸</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 items-center my-auto z-10 p-2 md:p-4">
+        
+        <!-- Left Side: Interactive Romantic Clock (Takes 7 columns on desktop) -->
+        <section class="lg:col-span-7 flex flex-col items-center justify-center">
+            
+            <!-- Clock Container with Glassmorphism -->
+            <div class="relative w-72 h-72 sm:w-80 sm:h-80 md:w-[420px] md:h-[420px] rounded-full glass-panel flex items-center justify-center p-4 shadow-2xl transition-all duration-700">
+                
+                <!-- Inner Clock Dial -->
+                <div class="w-full h-full rounded-full border border-white/10 relative flex items-center justify-center bg-gradient-to-b from-white/5 to-transparent">
+                    
+                    <!-- Roman Numerals -->
+                    <div class="absolute font-cinzel text-xs md:text-sm text-white/40 select-none pointer-events-none w-full h-full">
+                        <span class="absolute top-4 left-1/2 -translate-x-1/2">XII</span>
+                        <span class="absolute right-4 top-1/2 -translate-y-1/2">III</span>
+                        <span class="absolute bottom-4 left-1/2 -translate-x-1/2">VI</span>
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2">IX</span>
+                        
+                        <!-- Beautiful sub-markings (dots) -->
+                        <span class="absolute top-1/4 right-1/4 translate-x-3 -translate-y-3">I</span>
+                        <span class="absolute top-1/4 left-1/4 -translate-x-3 -translate-y-3">XI</span>
+                        <span class="absolute bottom-1/4 right-1/4 translate-x-3 translate-y-3">V</span>
+                        <span class="absolute bottom-1/4 left-1/4 -translate-x-3 translate-y-3">VII</span>
+                        <span class="absolute top-[38%] right-6">II</span>
+                        <span class="absolute top-[38%] left-6">X</span>
+                        <span class="absolute bottom-[38%] right-6">IV</span>
+                        <span class="absolute bottom-[38%] left-6">VIII</span>
+                    </div>
+
+                    <!-- Delicate Outer Clock Ring with rotating stars decoration -->
+                    <div id="rotating-rim" class="absolute w-[92%] h-[92%] rounded-full border border-dashed border-rose-300/20 animate-[spin_120s_linear_infinite]"></div>
+
+                    <!-- Hour Hand -->
+                    <div id="hour-hand" class="hand absolute w-1.5 h-20 md:h-28 bottom-[50%] bg-gradient-to-t from-white to-rose-200/90 rounded-t-full shadow-lg" style="transform-origin: 50% 100%; transform: rotate(0deg);"></div>
+                    <!-- Minute Hand -->
+                    <div id="minute-hand" class="hand absolute w-1 h-28 md:h-36 bottom-[50%] bg-gradient-to-t from-white via-rose-100 to-amber-100 rounded-t-full shadow-md" style="transform-origin: 50% 100%; transform: rotate(0deg);"></div>
+                    <!-- Second Hand (Smooth Sweeping Hand) -->
+                    <div id="second-hand" class="hand absolute w-0.5 h-32 md:h-40 bottom-[50%] bg-rose-400 rounded-t-full" style="transform-origin: 50% 100%; transform: rotate(0deg);">
+                        <!-- Tail decoration on second hand -->
+                        <div class="absolute bottom-[-6px] left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-rose-400 border border-white"></div>
+                        <div class="absolute top-2 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-white"></div>
+                    </div>
+
+                    <!-- Center Cap Pin -->
+                    <div class="absolute w-4 h-4 rounded-full bg-white shadow-md border-2 border-rose-400 z-10 flex items-center justify-center cursor-pointer hover:scale-125 transition-all" onclick="triggerMelody()" title="聽聽時光的旋律">
+                        <div class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></div>
+                    </div>
+
+                    <!-- Digital Glowing Clock Displayed Overlay in Analog Face -->
+                    <div class="absolute bottom-[24%] flex flex-col items-center">
+                        <div id="digital-clock" class="text-xl md:text-2xl font-semibold tracking-wider font-cinzel text-white drop-shadow-[0_0_8px_var(--primary-glow)]">00:00:00</div>
+                        <div id="digital-ampm" class="text-[9px] md:text-xs font-medium tracking-widest text-rose-300 uppercase mt-0.5 font-cinzel">PM • LOVE ALWAYS</div>
+                    </div>
+
+                    <!-- Centered Elegant Quote Theme inside clock -->
+                    <div class="absolute top-[24%] flex flex-col items-center">
+                        <span class="text-xs uppercase tracking-[0.2em] text-amber-200/80 font-cinzel">Eternal Time</span>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Date and Heart Rate Simulator -->
+            <div class="mt-6 text-center select-none">
+                <p id="full-date" class="text-sm md:text-base font-medium tracking-widest text-rose-100">西元 2026年06月11日 星期四</p>
+                <p class="text-xs text-rose-300/70 mt-1 flex items-center justify-center gap-1.5">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    心率與世界同步 • 與你共振 
+                    <i class="fa-solid fa-heart-pulse text-rose-400 ml-1"></i> 
+                    <span id="heartbeat-val" class="font-mono">72</span> BPM
+                </p>
+            </div>
+        </section>
+
+        <!-- Right Side: Beautiful Romantic Cards (Takes 5 columns on desktop) -->
+        <section class="lg:col-span-5 flex flex-col gap-6 md:gap-8 justify-center">
+            
+            <!-- Romantic Quote Card -->
+            <div id="quote-card" class="glass-panel p-6 md:p-8 flex flex-col relative overflow-hidden group">
+                <div class="absolute -top-10 -right-10 w-32 h-32 bg-rose-300/10 rounded-full blur-2xl group-hover:bg-rose-300/20 transition-all duration-700"></div>
+                <div class="text-amber-200/40 text-4xl font-serif absolute top-4 left-4">“</div>
+                
+                <div class="relative z-10 pt-4 pb-2">
+                    <p id="quote-zh" class="text-base md:text-lg font-normal leading-relaxed text-rose-100 tracking-wide text-justify">
+                        愛不是尋找一個完美的人，而是學會用完美的眼光去欣賞一個不完美的人。
+                    </p>
+                    <p id="quote-en" class="text-xs md:text-sm italic text-rose-300/80 mt-4 leading-relaxed tracking-wide font-light">
+                        Love isn't finding a perfect person, but learning to see an imperfect person perfectly.
+                    </p>
+                </div>
+
+                <div class="flex justify-between items-center mt-6 pt-4 border-t border-white/5 relative z-10">
+                    <span class="text-[10px] uppercase tracking-widest text-rose-300/60 font-cinzel">💌 Whisper of Love</span>
+                    <button onclick="nextQuote()" class="text-xs flex items-center gap-1.5 text-rose-200 hover:text-white transition-colors py-1 px-3 rounded-full bg-white/5 hover:bg-white/10">
+                        換一首詩 <i class="fa-solid fa-feather-pointed"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Romantic Countdown Card -->
+            <div class="glass-panel p-6 md:p-8 flex flex-col">
+                <div class="flex items-center justify-between mb-4 border-b border-white/5 pb-2">
+                    <h3 class="font-cinzel text-sm md:text-base font-bold tracking-widest text-amber-200 flex items-center gap-2">
+                        <i class="fa-regular fa-hourglass-half text-rose-300"></i> 愛情倒數約定
+                    </h3>
+                    <button onclick="openCountdownModal()" class="text-xs text-rose-200 hover:text-white flex items-center gap-1.5 transition-colors">
+                        設定專屬約定 <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
+                </div>
+
+                <div class="text-center py-2">
+                    <h4 id="countdown-title" class="text-sm text-rose-200/90 font-medium tracking-wide mb-3">
+                        距離 我們下一次見面
+                    </h4>
+                    
+                    <!-- Beautiful Countdown Digit Grid -->
+                    <div class="grid grid-cols-4 gap-2 md:gap-3 max-w-sm mx-auto">
+                        <div class="bg-black/20 rounded-xl p-2 md:p-3 border border-white/5 flex flex-col justify-center items-center">
+                            <span id="cd-days" class="text-lg md:text-2xl font-bold font-cinzel text-rose-200">00</span>
+                            <span class="text-[9px] md:text-[10px] text-white/50 tracking-wider mt-0.5">DAYS</span>
+                        </div>
+                        <div class="bg-black/20 rounded-xl p-2 md:p-3 border border-white/5 flex flex-col justify-center items-center">
+                            <span id="cd-hours" class="text-lg md:text-2xl font-bold font-cinzel text-rose-200">00</span>
+                            <span class="text-[9px] md:text-[10px] text-white/50 tracking-wider mt-0.5">HOURS</span>
+                        </div>
+                        <div class="bg-black/20 rounded-xl p-2 md:p-3 border border-white/5 flex flex-col justify-center items-center">
+                            <span id="cd-mins" class="text-lg md:text-2xl font-bold font-cinzel text-rose-200">00</span>
+                            <span class="text-[9px] md:text-[10px] text-white/50 tracking-wider mt-0.5">MINS</span>
+                        </div>
+                        <div class="bg-black/20 rounded-xl p-2 md:p-3 border border-white/5 flex flex-col justify-center items-center">
+                            <span id="cd-secs" class="text-lg md:text-2xl font-bold font-cinzel text-rose-200">00</span>
+                            <span class="text-[9px] md:text-[10px] text-white/50 tracking-wider mt-0.5">SECS</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <footer class="w-full max-w-7xl mx-auto text-center z-10 py-4 border-t border-white/5 mt-8 px-4 flex flex-col md:flex-row items-center justify-between gap-2 text-xs text-white/40">
+        <p>© 2026 時光絮語 • 讓愛與每分每秒共譜樂章</p>
+        <p class="flex items-center gap-1.5 justify-center">
+            設計理念：願你指針指向的每一刻，都有心上人溫柔相待 <i class="fa-solid fa-heart text-rose-400"></i>
+        </p>
+    </footer>
+
+    <!-- Modal for Customizing Countdown Date (Tailwind Modal) -->
+    <div id="countdown-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 hidden opacity-0 transition-opacity duration-300">
+        <div class="glass-panel p-6 md:p-8 max-w-md w-full mx-4 border border-white/20 shadow-2xl relative transform scale-95 transition-transform duration-300">
+            <button onclick="closeCountdownModal()" class="absolute top-4 right-4 text-white/60 hover:text-white text-lg">
+                <i class="fa-solid fa-circle-xmark"></i>
+            </button>
+            
+            <h3 class="font-cinzel text-lg font-bold text-amber-200 mb-4 tracking-wider flex items-center gap-2">
+                <i class="fa-regular fa-calendar-heart text-rose-300"></i> 編輯你們的約定
+            </h3>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs text-rose-200/80 mb-1.5 uppercase tracking-wider">約定名稱 (例如：交往百日紀念)</label>
+                    <input id="modal-input-title" type="text" placeholder="我們相約共度的那一天..." class="w-full bg-black/40 border border-white/20 rounded-xl px-4 py-2 text-white placeholder-white/30 focus:outline-none focus:border-rose-400/80 text-sm transition-colors">
+                </div>
+
+                <div>
+                    <label class="block text-xs text-rose-200/80 mb-1.5 uppercase tracking-wider">約定日期與時間</label>
+                    <input id="modal-input-date" type="datetime-local" class="w-full bg-black/40 border border-white/20 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-rose-400/80 text-sm transition-colors">
+                </div>
+
+                <div class="pt-2 flex gap-3">
+                    <button onclick="saveCountdown()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-pink-400/80 to-rose-400/80 text-white font-medium hover:from-pink-500/80 hover:to-rose-500/80 transition-all shadow-md text-sm">
+                        儲存誓言 <i class="fa-solid fa-envelope-open-heart ml-1"></i>
+                    </button>
+                    <button onclick="closeCountdownModal()" class="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-colors text-sm">
+                        取消
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification Container -->
+    <div id="toast-box" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 glass-panel px-6 py-3 rounded-full flex items-center gap-3 border border-rose-300/30 shadow-lg translate-y-20 opacity-0 pointer-events-none transition-all duration-500">
+        <i class="fa-solid fa-circle-check text-rose-300 text-base"></i>
+        <span id="toast-text" class="text-xs md:text-sm font-medium tracking-wide text-rose-100">設定已成功儲存</span>
+    </div>
+
+    <script>
+        let activeTheme = 'rose-gold';
+        let audioCtx = null;
+        let isMuted = true;
+        let countdownTimer = null;
+        let targetDate = null;
+        let targetTitle = "我們下一次見面";
+
+        // Predefined Romantic Quotes List
+        const romanticQuotes = [
+            {
+                zh: "愛不是尋找一個完美的人，而是學會用完美的眼光去欣賞一個不完美的人。",
+                en: "Love isn't finding a perfect person, but learning to see an imperfect person perfectly."
+            },
+            {
+                zh: "我只願，與你共度餘生，把所有光陰寫成一首溫柔的詩。",
+                en: "I only wish to spend the rest of my life with you, writing every moment into a gentle poem."
+            },
+            {
+                zh: "在漫長的時間長河裡，與你相遇，是命運最溫柔的奇蹟。",
+                en: "In the long river of time, meeting you is destiny's gentlest miracle."
+            },
+            {
+                zh: "我願意在每一次時針轉動中，反覆愛上你，直到地老天荒。",
+                en: "With every turn of the hour hand, I choose to love you over and over again, for eternity."
+            },
+            {
+                zh: "有你在的身邊，時間才有了真正的刻度與溫暖的溫度。",
+                en: "With you by my side, time finds its true measure and a warm, eternal temperature."
+            },
+            {
+                zh: "如果時間可以倒流，我依然會在歲月的起點，守候與你的重逢。",
+                en: "If time could run backward, I would still stand at the beginning, waiting to meet you once more."
+            }
+        ];
+        let currentQuoteIndex = 0;
+
+        window.onload = function() {
+            // Setup Particle Background Canvas
+            initParticles();
+            
+            // Start clock updates
+            initClock();
+            
+            // Load saved countdown if available
+            loadSavedCountdown();
+            
+            // Quote Rotation
+            setInterval(nextQuote, 12000);
+
+            // Heartbeat simulator logic (simply fluctuates naturally for life feel)
+            setInterval(() => {
+                const baseBpm = 72;
+                const variance = Math.floor(Math.random() * 7) - 3; // -3 to +3
+                document.getElementById('heartbeat-val').textContent = baseBpm + variance;
+            }, 3000);
+
+            // Trigger visual highlights for active theme
+            updateThemeUIElements();
+        };
+
+        function initClock() {
+            const hourHand = document.getElementById('hour-hand');
+            const minuteHand = document.getElementById('minute-hand');
+            const secondHand = document.getElementById('second-hand');
+            const digitalClock = document.getElementById('digital-clock');
+            const digitalAmPm = document.getElementById('digital-ampm');
+            const fullDate = document.getElementById('full-date');
+
+            function updateTime() {
+                const now = new Date();
+                
+                // Milliseconds for smooth continuous sweeps
+                const ms = now.getMilliseconds();
+                const sec = now.getSeconds() + ms / 1000;
+                const min = now.getMinutes() + sec / 60;
+                const hr = (now.getHours() % 12) + min / 60;
+
+                // Rotations in degrees
+                const secDeg = sec * 6;     // 360 / 60
+                const minDeg = min * 6;     // 360 / 60
+                const hrDeg = hr * 30;      // 360 / 12
+
+                // Apply transforms (keeping the center origin at bottom)
+                hourHand.style.transform = `rotate(${hrDeg}deg)`;
+                minuteHand.style.transform = `rotate(${minDeg}deg)`;
+                secondHand.style.transform = `rotate(${secDeg}deg)`;
+
+                // Digital text update
+                const displayHr = String(now.getHours()).padStart(2, '0');
+                const displayMin = String(now.getMinutes()).padStart(2, '0');
+                const displaySec = String(now.getSeconds()).padStart(2, '0');
+                digitalClock.textContent = `${displayHr}:${displayMin}:${displaySec}`;
+                
+                // AM/PM Marker text
+                const ampm = now.getHours() >= 12 ? 'PM' : 'AM';
+                digitalAmPm.textContent = `${ampm} • FOREVER & ALWAYS`;
+
+                // Live date text formatting
+                const year = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const date = String(now.getDate()).padStart(2, '0');
+                const daysOfWeek = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+                const day = daysOfWeek[now.getDay()];
+                fullDate.textContent = `西元 ${year}年${month}月${date}日 ${day}`;
+
+                // Play soft chime on hour transition
+                if (now.getMinutes() === 0 && now.getSeconds() === 0 && ms < 50) {
+                    playHourlyChime();
+                }
+
+                requestAnimationFrame(updateTime);
+            }
+            
+            requestAnimationFrame(updateTime);
+        }
+
+        let particles = [];
+        let canvas = null;
+        let ctx = null;
+
+        function initParticles() {
+            canvas = document.getElementById('particle-canvas');
+            ctx = canvas.getContext('2d');
+            resizeCanvas();
+
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                createParticlesBatch();
+            });
+
+            createParticlesBatch();
+            animateParticles();
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * -50 - 20;
+                this.size = Math.random() * 8 + 4;
+                this.speedY = Math.random() * 1.2 + 0.6;
+                this.speedX = Math.random() * 1.5 - 0.75;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 2 - 1;
+                this.opacity = Math.random() * 0.5 + 0.3;
+                
+                // Color configuration depending on current active theme
+                if (activeTheme === 'rose-gold') {
+                    // Rose Petals
+                    this.type = 'petal';
+                    const colors = ['#fecdd3', '#fda4af', '#fb7185', '#ffe4e6'];
+                    this.color = colors[Math.floor(Math.random() * colors.length)];
+                } else if (activeTheme === 'aurora') {
+                    // Twinkling stars or star dust
+                    this.type = 'star';
+                    const colors = ['#93c5fd', '#a7f3d0', '#e0f2fe', '#ffffff'];
+                    this.color = colors[Math.floor(Math.random() * colors.length)];
+                    this.y = Math.random() * canvas.height; // Spread all over screen
+                    this.speedY = Math.random() * 0.15 + 0.05;
+                    this.speedX = Math.random() * 0.1 - 0.05;
+                } else {
+                    // Sakura flowers
+                    this.type = 'sakura';
+                    const colors = ['#fbcfe8', '#f472b6', '#fce7f3', '#fdf2f8'];
+                    this.color = colors[Math.floor(Math.random() * colors.length)];
+                }
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.rotation += this.rotationSpeed;
+
+                // Wrap-around or reset logic
+                if (this.y > canvas.height + 20 || this.x < -20 || this.x > canvas.width + 20) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+
+                if (this.type === 'petal') {
+                    // Draw soft elegant petal shape using paths
+                    ctx.beginPath();
+                    ctx.moveTo(0, -this.size);
+                    ctx.quadraticCurveTo(this.size, -this.size/2, this.size/2, this.size);
+                    ctx.quadraticCurveTo(0, this.size*1.5, -this.size/2, this.size);
+                    ctx.quadraticCurveTo(-this.size, -this.size/2, 0, -this.size);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (this.type === 'star') {
+                    // Draw subtle 4-point glowing star
+                    ctx.beginPath();
+                    for (let i = 0; i < 4; i++) {
+                        ctx.lineTo(0, -this.size);
+                        ctx.lineTo(this.size * 0.2, -this.size * 0.2);
+                        ctx.rotate(Math.PI / 2);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (this.type === 'sakura') {
+                    // Draw gorgeous tiny cherry blossom
+                    ctx.beginPath();
+                    for (let i = 0; i < 5; i++) {
+                        ctx.bezierCurveTo(0, -this.size, this.size, -this.size, 0, 0);
+                        ctx.rotate((72 * Math.PI) / 180);
+                    }
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        function createParticlesBatch() {
+            particles = [];
+            const count = Math.min(Math.floor(window.innerWidth / 15), 100);
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        function changeTheme(themeName) {
+            document.body.classList.remove('theme-rose-gold', 'theme-aurora', 'theme-sakura');
+            document.body.classList.add(`theme-${themeName}`);
+            activeTheme = themeName;
+            
+            // Reinitialize particles to switch shapes instantly
+            createParticlesBatch();
+            
+            // Update Theme Switcher active look
+            updateThemeUIElements();
+            
+            // Trigger gentle interactive melody based on mood of theme
+            triggerMelody();
+            showToast(`已切換至「${themeName === 'rose-gold' ? '暮光玫瑰' : themeName === 'aurora' ? '極光星河' : '櫻之戀曲'}」主題`);
+        }
+
+        function updateThemeUIElements() {
+            const buttons = {
+                'rose-gold': document.getElementById('theme-btn-rose-gold'),
+                'aurora': document.getElementById('theme-btn-aurora'),
+                'sakura': document.getElementById('theme-btn-sakura')
+            };
+
+            for (const key in buttons) {
+                if (key === activeTheme) {
+                    buttons[key].classList.add('border-2', 'border-white', 'scale-110');
+                } else {
+                    buttons[key].classList.remove('border-2', 'border-white', 'scale-110');
+                }
+            }
+        }
+
+        function nextQuote() {
+            const quoteZh = document.getElementById('quote-zh');
+            const quoteEn = document.getElementById('quote-en');
+            
+            // Increment
+            currentQuoteIndex = (currentQuoteIndex + 1) % romanticQuotes.length;
+            const nextData = romanticQuotes[currentQuoteIndex];
+
+            // Beautiful Fade Out / Fade In animation effect
+            quoteZh.style.opacity = '0';
+            quoteEn.style.opacity = '0';
+            quoteZh.style.transform = 'translateY(5px)';
+            quoteEn.style.transform = 'translateY(5px)';
+            quoteZh.style.transition = 'all 0.6s ease';
+            quoteEn.style.transition = 'all 0.6s ease';
+
+            setTimeout(() => {
+                quoteZh.textContent = nextData.zh;
+                quoteEn.textContent = nextData.en;
+                
+                quoteZh.style.opacity = '1';
+                quoteEn.style.opacity = '1';
+                quoteZh.style.transform = 'translateY(0)';
+                quoteEn.style.transform = 'translateY(0)';
+            }, 600);
+        }
+
+        function initCountdown() {
+            if (countdownTimer) clearInterval(countdownTimer);
+
+            const daysSpan = document.getElementById('cd-days');
+            const hoursSpan = document.getElementById('cd-hours');
+            const minsSpan = document.getElementById('cd-mins');
+            const secsSpan = document.getElementById('cd-secs');
+            const titleElement = document.getElementById('countdown-title');
+
+            titleElement.textContent = `距離 ${targetTitle}`;
+
+            function calculateCountdown() {
+                if (!targetDate) {
+                    // Set default target to Next Year Anniversary if not saved
+                    const nextYear = new Date().getFullYear() + 1;
+                    targetDate = new Date(`January 01, ${nextYear} 00:00:00`).getTime();
+                }
+
+                const now = new Date().getTime();
+                let diff = targetDate - now;
+                let isPassed = false;
+
+                if (diff < 0) {
+                    // If date has passed, count up instead (like dynamic Anniversary tracker!)
+                    diff = Math.abs(diff);
+                    isPassed = true;
+                    titleElement.textContent = `我們與「${targetTitle}」攜手度過`;
+                } else {
+                    titleElement.textContent = `距離 「${targetTitle}」 還剩`;
+                }
+
+                const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+                daysSpan.textContent = String(d).padStart(2, '0');
+                hoursSpan.textContent = String(h).padStart(2, '0');
+                minsSpan.textContent = String(m).padStart(2, '0');
+                secsSpan.textContent = String(s).padStart(2, '0');
+            }
+
+            calculateCountdown();
+            countdownTimer = setInterval(calculateCountdown, 1000);
+        }
+
+        function loadSavedCountdown() {
+            const savedTitle = localStorage.getItem('romantic_cd_title');
+            const savedDate = localStorage.getItem('romantic_cd_date');
+
+            if (savedTitle && savedDate) {
+                targetTitle = savedTitle;
+                targetDate = new Date(savedDate).getTime();
+            } else {
+                // Default: Next New Year / Valentine Day
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 99); // 99 Days of love
+                targetTitle = "甜蜜一百天紀念";
+                targetDate = tomorrow.getTime();
+            }
+
+            initCountdown();
+        }
+
+        function openCountdownModal() {
+            const modal = document.getElementById('countdown-modal');
+            const modalBox = modal.querySelector('div');
+            
+            // Set current values in inputs
+            document.getElementById('modal-input-title').value = targetTitle;
+            
+            if (targetDate) {
+                const dateObj = new Date(targetDate);
+                // Correctly formatting time to local format required by input
+                const year = dateObj.getFullYear();
+                const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+                const day = String(dateObj.getDate()).padStart(2, '0');
+                const hours = String(dateObj.getHours()).padStart(2, '0');
+                const minutes = String(dateObj.getMinutes()).padStart(2, '0');
+                document.getElementById('modal-input-date').value = `${year}-${month}-${day}T${hours}:${minutes}`;
+            }
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modalBox.classList.remove('scale-95');
+            }, 10);
+        }
+
+        function closeCountdownModal() {
+            const modal = document.getElementById('countdown-modal');
+            const modalBox = modal.querySelector('div');
+
+            modal.classList.add('opacity-0');
+            modalBox.classList.add('scale-95');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function saveCountdown() {
+            const titleInput = document.getElementById('modal-input-title').value.trim();
+            const dateInput = document.getElementById('modal-input-date').value;
+
+            if (!titleInput || !dateInput) {
+                showToast("請填寫約定名稱與約定日期 💕");
+                return;
+            }
+
+            targetTitle = titleInput;
+            targetDate = new Date(dateInput).getTime();
+
+            // Save to Local Storage for next visit
+            localStorage.setItem('romantic_cd_title', targetTitle);
+            localStorage.setItem('romantic_cd_date', dateInput);
+
+            initCountdown();
+            closeCountdownModal();
+            showToast("心動約定已銘刻於時間軸中 ✨");
+            triggerMelody();
+        }
+
+        function initAudio() {
+            if (!audioCtx) {
+                // Initialize clean web audio context
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            initAudio();
+            isMuted = !isMuted;
+            const soundIcon = document.getElementById('sound-icon');
+            const soundBtnSpan = document.querySelector('#sound-btn span');
+
+            if (isMuted) {
+                soundIcon.className = 'fa-solid fa-volume-xmark text-rose-300';
+                soundBtnSpan.textContent = '琴音靜音';
+                showToast("環境音效已靜音");
+            } else {
+                soundIcon.className = 'fa-solid fa-volume-high text-pink-400 animate-pulse';
+                soundBtnSpan.textContent = '琴音已啟動';
+                showToast("已開啟時光浪漫和弦 🎹");
+                triggerMelody();
+            }
+        }
+
+        // Plays soft beautiful ambient chord on call
+        function triggerMelody() {
+            if (isMuted) return;
+            initAudio();
+
+            const time = audioCtx.currentTime;
+            
+            // Choose romantic scales depending on active theme
+            let notes = [261.63, 329.63, 392.00, 523.25]; // C Maj (Rose Gold default)
+            
+            if (activeTheme === 'aurora') {
+                notes = [293.66, 349.23, 440.00, 587.33]; // D min romantic aurora vibes
+            } else if (activeTheme === 'sakura') {
+                notes = [261.63, 349.23, 392.00, 698.46]; // F Maj lush pentatonic
+            }
+
+            // Arpeggiate notes for an elegant dreamcatcher sequence
+            notes.forEach((freq, idx) => {
+                const noteDelay = idx * 0.15;
+                playSoftNote(freq, time + noteDelay, 1.2);
+            });
+        }
+
+        function playSoftNote(frequency, startTime, duration) {
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            // Soft sine wave for smooth dreamy lofi feel
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(frequency, startTime);
+            
+            // Soft curve volume attack and decay (prevents clicking, produces high-end bell piano sound)
+            gainNode.gain.setValueAtTime(0, startTime);
+            gainNode.gain.linearRampToValueAtTime(0.06, startTime + 0.1);
+            gainNode.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            osc.start(startTime);
+            osc.stop(startTime + duration);
+        }
+
+        // Automatic hourly soft ring sound
+        function playHourlyChime() {
+            if (isMuted) return;
+            initAudio();
+            
+            const time = audioCtx.currentTime;
+            // Majestic bell sequence using chime nodes
+            playSoftNote(523.25, time, 2.0); // C5
+            playSoftNote(659.25, time + 0.5, 2.0); // E5
+            playSoftNote(783.99, time + 1.0, 2.5); // G5
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast-box');
+            const toastText = document.getElementById('toast-text');
+
+            toastText.textContent = message;
+            toast.classList.remove('pointer-events-none', 'translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.add('pointer-events-none', 'translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
